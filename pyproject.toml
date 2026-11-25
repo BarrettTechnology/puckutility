@@ -34,6 +34,7 @@ version = {attr = "puckutility.version.__version__"}
 
 [tool.setuptools.packages.find]
 include = ["puckutility*"]
+namespaces = false  # search only __init__.py dirs: build/wine's z: links to /
 
 [tool.setuptools.package-data]
 puckutility = ["data/*.bin", "data/images/*"]
