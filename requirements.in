@@ -6,6 +6,7 @@
 #     --find-links https://extras.wxpython.org/wxPython4/extras/linux/gtk3/ubuntu-20.04/
 # then put the header comment back on requirements.txt.
 canopen==2.3.0
+pysoem==1.1.13
 python-can==4.5.0
 semver==3.0.2
 numpy==2.4.6

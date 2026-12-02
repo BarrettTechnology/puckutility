@@ -25,6 +25,7 @@ pillow==11.3.0
 pyinstaller==6.20.0
 pyinstaller-hooks-contrib==2026.6
 pyparsing==3.3.3
+pysoem==1.1.13
 python-can==4.5.0
 python-dateutil==3.0.0
 pytz==2026.6

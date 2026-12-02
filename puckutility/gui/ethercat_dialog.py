@@ -1,8 +1,8 @@
 """The EtherCAT connection dialog: pick the network interface the
 EtherCAT-CAN bridge is wired to, and scan it for EtherCAT slaves.
 
-Opened from the CAN Port choice ("EtherCAT..."); on OK the app connects to
-the port ``EtherCAT:<nic>`` (see p4core.ethercat_bus).
+Opened from the CAN Port choice ("ECAT..."); on OK the app connects to
+the port ``ECAT:<nic>`` (see p4core.ethercat_bus).
 """
 
 import wx

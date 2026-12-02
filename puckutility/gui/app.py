@@ -92,8 +92,8 @@ from ..controllers.sync import ADC_SYNC_HZ, SyncOwner
 EDS = paths.eds()
 
 #: The CAN Port choice's last item: picks a network interface for EtherCAT
-#: (the EtherCAT-CAN bridge), which then shows up as 'EtherCAT:<nic>'.
-ETHERCAT_ITEM = 'EtherCAT...'
+#: (the EtherCAT-CAN bridge), which then shows up as 'ECAT:<nic>'.
+ETHERCAT_ITEM = 'ECAT...'   # short: the CAN Port choice is 100 px wide
 
 # Puck-specific EMCY fault descriptions (from firmware app/faults.c codes[]). The canopen
 # library's get_desc() only knows generic CiA ranges -- e.g. it renders 0x2311 as just
@@ -601,6 +601,8 @@ class MyFrame(calibrate, factory, puckutilityapp_frame):
         if _saved_port:
             try:
                 if is_ethercat_port(_saved_port):
+                    # An 'EtherCAT:<nic>' saved before the short label shows as 'ECAT:<nic>'.
+                    _saved_port = ethercat_port(nic_of(_saved_port))
                     self._add_port_item(_saved_port)
                 self.choice_port.SetStringSelection(_saved_port)
             except Exception:
@@ -1229,7 +1231,7 @@ class MyFrame(calibrate, factory, puckutilityapp_frame):
 
     def _add_port_item(self, port):
         """Make *port* selectable in the CAN Port choice (ahead of the
-        'EtherCAT...' item)."""
+        'ECAT...' item)."""
         if self.choice_port.FindString(port) != wx.NOT_FOUND:
             return
         pos = self.choice_port.FindString(ETHERCAT_ITEM)
@@ -1239,9 +1241,9 @@ class MyFrame(calibrate, factory, puckutilityapp_frame):
             self.choice_port.Insert(port, pos)
 
     def _choose_ethercat(self):
-        """'EtherCAT...' was picked: ask for the network interface (the
+        """'ECAT...' was picked: ask for the network interface (the
         dialog can scan it for EtherCAT slaves).  Returns True with a port
-        to connect to selected ('EtherCAT:<nic>', or the previous port if a
+        to connect to selected ('ECAT:<nic>', or the previous port if a
         scan released it), False with the previous port restored."""
         from .ethercat_dialog import EtherCATDialog
         previous = getattr(self, '_last_port', None)
