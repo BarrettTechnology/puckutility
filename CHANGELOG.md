@@ -9,6 +9,10 @@ released" were never tagged and were internal development builds.
 
 ## [Unreleased]
 
+### Added
+- The app guide (Help) and the P4 Dev Kit quick start manual are built from `docs/guide/guide.md` and `docs/devkit-guide/guide.md` with p4core's guide builder (`scripts/build-guide.sh`). They replace the Markdown quick start in `docs/quickstart/`.
+- `LICENSE` (BSD 2-Clause) and `THIRD-PARTY-NOTICES.txt` in every build.
+
 ### Changed
 - Actuator Calibration (Active Puck / All Pucks, and `calibrate` with no steps) now runs steps 1-4: encoder filter + rest test, current-sense bias, gain, electrical zero + winding order. The new Extended: Active Puck / Extended: All Pucks items and `calibrate --extended` run all eight steps, adding current-sense slope and fold, runout table, friction and cogging.
 - Current-sense slope and the offset fold are one step, "Current-sense slope and fold" (5 in the Steps menu). `calibrate fold` runs it too.

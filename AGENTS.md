@@ -17,7 +17,7 @@ xvfb-run -a -s "-screen 0 1280x1024x24 -noreset" \
 
 `make test` already does this (the `XVFB` variable in the Makefile); use the
 same line for anything else that opens a window, such as
-`docs/quickstart/make_screenshots.py`. Never run GUI tests on the user's
+the guide screenshots (`scripts/build-guide.sh`). Never run GUI tests on the user's
 screen.
 
 For screenshots, grab the X server's pixels with `PIL.ImageGrab.grab(xdisplay=None)`
