@@ -360,6 +360,33 @@ class TestEmcy(unittest.TestCase):
         self.assertIn('position tracking fault', lines5[0])
 
 
+class TestCommObjects(unittest.TestCase):
+    def test_defaults_when_the_puck_has_no_0x1005_or_0x1014(self):
+        d, *_ = make()
+        d.comm_objects()
+        self.assertEqual((d.sync_cob, d.emcy_cob), (0x80, 0x84))
+
+    def test_a_moved_sync_and_emcy_are_used(self):
+        d, sdo, net, *_ = make()
+        sdo.store[(0x1005, 0)] = struct.pack('<I', 0x81)
+        sdo.store[(0x1014, 0)] = struct.pack('<I', 0x0A4)
+        d.comm_objects()
+        self.assertEqual((d.sync_cob, d.emcy_cob), (0x81, 0x0A4))
+        net.sent.clear()
+        d.send_sync()
+        self.assertEqual(net.sent, [(0x81, b'')])
+        self.assertNotIn((0x1014, 0), d.saved)
+
+    def test_emcy_off_is_turned_on_for_the_run_and_put_back(self):
+        d, sdo, *_ = make()
+        sdo.store[(0x1014, 0)] = struct.pack('<I', 0x80000084)
+        d.comm_objects()
+        self.assertEqual(d.emcy_cob, 0x84)
+        self.assertEqual(sdo.get(0x1014, 0, 'I'), 0x84)
+        d.restore()
+        self.assertEqual(sdo.get(0x1014, 0, 'I'), 0x80000084)
+
+
 class TestCyclic(unittest.TestCase):
     def test_rpdo1_rpdo2_then_sync_each_period(self):
         d, sdo, net, clock, _ = make()

@@ -14,7 +14,8 @@ Each test prints PASS, FAIL or SKIP (the firmware does not have the mode or obje
 a summary table follows, and the exit code is 1 if any test failed, 2 if the puck
 could not be set up.  EMCY frames print as they arrive, one line each.
 
-The PDOs are mapped here, in PRE-OPERATIONAL, so the CSV's own PDOs do not matter:
+The PDOs are mapped here, in PRE-OPERATIONAL, so the CSV's own PDOs do not matter
+(SYNC and EMCY use the puck's 0x1005 / 0x1014 COB-IDs; EMCY is turned on if off):
   RPDO1 = 0x6040 controlword, 0x6060 mode, 0x6071 target torque   (SYNC, 1)
   RPDO2 = 0x60FF target velocity, 0x607A target position           (SYNC, 1)
   TPDO1 = 0x6041 statusword, 0x6061 mode display, 0x6064 position  (SYNC, 1)
@@ -173,6 +174,8 @@ class Drive:
         self.tpdo_count = [0, 0]
         self.guard = cts_s(args.guard_rpm)
         self._hb = None
+        self.sync_cob = SYNC_COB    # comm_objects() reads the puck's own
+        self.emcy_cob = EMCY_BASE + self.id
         self._window = None
 
     # -- SDO -----------------------------------------------------------------
@@ -285,6 +288,26 @@ class Drive:
         entries = [(mapping, s, self.upload(mapping, s)) for s in range(1, n + 1)]
         return saved, entries, n
 
+    def comm_objects(self):
+        """The SYNC and EMCY COB-IDs the puck uses, from 0x1005 and 0x1014,
+        since a customer may have moved them.  EMCY off (bit 31) is turned on
+        at the predefined ID for the run; restore() puts it back."""
+        try:
+            self.sync_cob = self.r(0x1005, 0, 'I') & 0x7FF
+        except SdoAbort:
+            pass
+        try:
+            emcy = self.r(0x1014, 0, 'I')
+        except SdoAbort:
+            return
+        if emcy & COB_INVALID:
+            self.out('  EMCY is off (0x1014 = {:#x}): on at {:#x} for the run'.format(
+                emcy, EMCY_BASE + self.id))
+            self.change(0x1014, 0, EMCY_BASE + self.id, 'I')
+            self.emcy_cob = EMCY_BASE + self.id
+        else:
+            self.emcy_cob = emcy & 0x7FF
+
     def map_pdos(self):
         """Map the PDOs for the tests (module docstring), in PRE-OPERATIONAL,
         after keeping the old mapping for unmap_pdos()."""
@@ -357,7 +380,7 @@ class Drive:
         self.network.send_message(0x300 + self.id, struct.pack('<ii', int(vel), int(pos)))
 
     def send_sync(self):
-        self.network.send_message(SYNC_COB, b'')
+        self.network.send_message(self.sync_cob, b'')
 
     # -- heartbeat (the host as a producer, for 0x1016) ---------------------
     def heartbeat(self, on, host_id=None, period=0.1):
@@ -1185,9 +1208,13 @@ def run(d, tests, out=print):
     out('node {}: firmware {}{}, 0x6502 = {:#x}{}'.format(
         d.id, d.version, ' ' + d.githash if d.githash else '', d.modes,
         ' (4.3.x line)' if d.legacy else ''))
-    d.network.subscribe(EMCY_BASE + d.id, d.on_emcy)
     results = []
     try:
+        d.comm_objects()
+        if d.sync_cob != SYNC_COB or d.emcy_cob != EMCY_BASE + d.id:
+            out('  SYNC on {:#x}, EMCY on {:#x} (the puck\'s 0x1005 / 0x1014)'.format(
+                d.sync_cob, d.emcy_cob))
+        d.network.subscribe(d.emcy_cob, d.on_emcy)
         d.map_pdos()
         for name, fn, help_, mode, _ in tests:
             out('-- {}: {}'.format(name, help_))
