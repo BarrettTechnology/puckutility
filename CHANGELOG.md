@@ -18,6 +18,8 @@ released" were never tagged and were internal development builds.
 - Friction calibration no longer rescales the velocity gains to the measured J (p4core 661787c). Repeat calibrations of one actuator now leave its loop gains as the CSV set them. Velocity-gain rescaling is now done only in pucktuner.
 
 ### Fixed
+- `flash-canable` never resets a CandleLight other than the one being flashed: with several adapters and no board in DFU it asks which one (or takes `--serial`), and it names the flashed adapter's own interface instead of can0.
+- Extended calibration's cogging step captures again with a stiffer velocity loop on a stick-slip actuator; a configuration CSV refuses a hex value in a REAL32 cell (p4core 0.1.4).
 - Extended calibration's friction step: a drag ramp longer than the firmware's 5 s injection dead-man tripped it and read as a pull-out (p4core f1551f9).
 
 ## [1.4.3] - 2026-11-13
