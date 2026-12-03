@@ -569,19 +569,49 @@ def test(name, help_, mode=None, cyclic=False):
     return deco
 
 
+#: settle(): the rotor is at rest once 0x6064 stays within SETTLE_BAND
+#: counts for SETTLE_QUIET s; SETTLE_TIMEOUT s at most, then the test goes on.
+SETTLE_BAND = 2
+SETTLE_QUIET = 0.3
+SETTLE_TIMEOUT = 2.0
+
+
+def settle(d, band=SETTLE_BAND, quiet=SETTLE_QUIET, timeout=SETTLE_TIMEOUT):
+    """Wait for the rotor to come to rest after an enable or a mode switch.
+    The residual current-sense zero error makes a jump at each (node 5, P4-16
+    EC16 + 19:1: +6..+21 counts at an enable, ~20 at a switch to CSP, back
+    within ~1 s), which the home check and the following-error window would
+    otherwise see.  True when it
+    settled, False at the timeout (the caller goes on either way)."""
+    start = d.now()
+    seen = []
+    while True:
+        t = d.now()
+        seen.append((t, d.r(0x6064, 0, 'i')))
+        recent = [p for s, p in seen if s >= t - quiet]
+        if t - start >= quiet and max(recent) - min(recent) <= band:
+            return True
+        if t - start >= timeout:
+            return False
+        d.sleep(0.02)
+
+
 def enter(d, mode, rate=None):
-    """Operation Enabled in *mode*.  A cyclic mode reads 0x60C2 as it is
-    entered, so *rate* sets it first; the target position starts at the
-    actual one, so nothing stale applies at entry."""
+    """Operation Enabled in *mode*, with the rotor at rest (settle()).  A
+    cyclic mode reads 0x60C2 as it is entered, so *rate* sets it first; the
+    target position starts at the actual one, so nothing stale applies at
+    entry."""
     if mode is not None and not d.offers(mode):
         raise TestSkip('0x6502 does not list mode {}'.format(mode))
     if rate:
         d.set_cyclic_period(rate)
     d.enable()
+    settle(d)
     if rate:
         d.w(0x607A, 0, d.r(0x6064, 0, 'i'), 'i')
     if mode is not None:
         d.set_mode(mode)
+        settle(d)       # a mode switch resets the loops: the same jump again
 
 
 def home(d, offset=0):
@@ -795,13 +825,18 @@ def t_ppias100(d):
     return _pp_streamed(d, 100)
 
 
+#: t_home: the position after homing is within HOME_TOL counts of the offset
+#: (the rotor can still creep a few counts after settle()).
+HOME_TOL = 10
+
+
 @test('home', 'homing method 37: the position becomes the homing offset', cia402.MODE_HOMING)
 def t_home(d):
     got = []
     for offset in (1234, 0):
         pos = home(d, offset)
         got.append(pos)
-        if abs(pos - offset) > 2:
+        if abs(pos - offset) > HOME_TOL:
             raise TestFail('offset {}: position {}'.format(offset, pos))
     return 'offset 1234 -> {}, 0 -> {}'.format(*got)
 

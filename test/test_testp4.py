@@ -360,6 +360,62 @@ class TestEmcy(unittest.TestCase):
         self.assertIn('position tracking fault', lines5[0])
 
 
+class _Creep:
+    """settle()'s view of a drive: 0x6064 follows *path(t)* on a fake clock."""
+    def __init__(self, path):
+        self.t, self.path = 0.0, path
+
+    def now(self):
+        return self.t
+
+    def sleep(self, dt):
+        self.t += dt
+
+    def r(self, index, sub, fmt):
+        return int(round(self.path(self.t)))
+
+
+class TestSettle(unittest.TestCase):
+    def test_waits_out_an_enable_jump(self):
+        # +16 counts at 0.15 s, back to 0 by 1 s (node 5's jump)
+        d = _Creep(lambda t: 16 * t / 0.15 if t < 0.15 else max(0.0, 16 * (1 - t) / 0.85))
+        self.assertTrue(T.settle(d))
+        self.assertGreaterEqual(d.t, 1.0)
+        self.assertLess(d.t, 1.5)
+
+    def test_a_still_rotor_costs_only_the_quiet_time(self):
+        d = _Creep(lambda t: 1234)
+        self.assertTrue(T.settle(d))
+        self.assertAlmostEqual(d.t, T.SETTLE_QUIET, delta=0.03)
+
+    def test_gives_up_at_the_timeout(self):
+        d = _Creep(lambda t: 100 * t)       # never stops
+        self.assertFalse(T.settle(d))
+        self.assertAlmostEqual(d.t, T.SETTLE_TIMEOUT, delta=0.03)
+
+
+class TestHomeTolerance(unittest.TestCase):
+    def test_home_allows_a_few_counts_of_creep(self):
+        d, *_ = make()
+        positions = iter([1234 + 7, 0 - 7])
+        real_home = T.home
+        T.home = lambda d, offset: next(positions)
+        try:
+            self.assertIn('1241', T.t_home(d))
+        finally:
+            T.home = real_home
+
+    def test_home_fails_past_the_tolerance(self):
+        d, *_ = make()
+        real_home = T.home
+        T.home = lambda d, offset: offset + T.HOME_TOL + 1
+        try:
+            with self.assertRaises(T.TestFail):
+                T.t_home(d)
+        finally:
+            T.home = real_home
+
+
 class TestCommObjects(unittest.TestCase):
     def test_defaults_when_the_puck_has_no_0x1005_or_0x1014(self):
         d, *_ = make()
