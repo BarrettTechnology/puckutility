@@ -52,9 +52,19 @@ RUN curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR=/usr/local/b
 # Layer 3: the shared pinned requirements (identical in p4gui, puckutility and
 # pucktuner), wxPython from its prebuilt ubuntu-20.04 cp312 wheel. Rebuild the
 # image after a requirements.txt change; the build also re-syncs it at run time.
+# The wheel (150 MB) is kept in /opt/wheels, the image's only find-links, so no
+# job reaches extras.wxpython.org (it resets connections); the download here
+# resumes after a dropped connection, up to 30 tries.
 COPY requirements.txt /tmp/requirements.txt
-RUN uv pip install --python /opt/puckbuild \
-        --find-links https://extras.wxpython.org/wxPython4/extras/linux/gtk3/ubuntu-20.04/ \
+RUN WX=$(sed -n 's/^wxPython==\([0-9.]*\).*/\1/p' /tmp/requirements.txt) && \
+    WHL=wxPython-${WX}-cp312-cp312-linux_x86_64.whl && \
+    mkdir -p /opt/wheels && \
+    ok= && for i in $(seq 30); do \
+        curl -fL -C - -o /opt/wheels/$WHL \
+            https://extras.wxpython.org/wxPython4/extras/linux/gtk3/ubuntu-20.04/$WHL \
+            && ok=1 && break; sleep 10; \
+    done && [ -n "$ok" ] && \
+    uv pip install --python /opt/puckbuild --find-links /opt/wheels \
         -r /tmp/requirements.txt && \
     chmod -R a+rX /opt/uv-python && chmod -R a+rwX /opt/puckbuild
 
@@ -84,5 +94,5 @@ RUN apt-get update -qq && \
 ENV UV_CACHE_DIR=/tmp/uv-cache
 # Every later `uv pip install` in this image (the build's re-sync, CI) finds the
 # prebuilt wxPython wheel instead of compiling the PyPI source package.
-ENV UV_FIND_LINKS=https://extras.wxpython.org/wxPython4/extras/linux/gtk3/ubuntu-20.04/
+ENV UV_FIND_LINKS=/opt/wheels
 ENV VENV_ROOT=/opt/puckbuild
