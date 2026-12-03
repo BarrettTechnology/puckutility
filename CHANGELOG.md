@@ -9,6 +9,8 @@ released" were never tagged and were internal development builds.
 
 ## [Unreleased]
 
+## [1.4.4] - 2026-12-03
+
 ### Added
 - The app guide (Help) and the P4 Dev Kit quick start manual are built from `docs/guide/guide.md` and `docs/devkit-guide/guide.md` with p4core's guide builder (`scripts/build-guide.sh`). They replace the Markdown quick start in `docs/quickstart/`.
 - `LICENSE` (BSD 2-Clause) and `THIRD-PARTY-NOTICES.txt` in every build.
@@ -16,12 +18,16 @@ released" were never tagged and were internal development builds.
 ### Changed
 - Actuator Calibration (Active Puck / All Pucks, and `calibrate` with no steps) now runs steps 1-4: encoder filter + rest test, current-sense bias, gain, electrical zero + winding order. The new Extended: Active Puck / Extended: All Pucks items and `calibrate --extended` run all eight steps, adding current-sense slope and fold, runout table, friction and cogging.
 - Current-sense slope and the offset fold are one step, "Current-sense slope and fold" (5 in the Steps menu). `calibrate fold` runs it too.
+- p4core 0.1.5: the firmware 5.0.10 EDS.
+- testp4 sends SYNC and EMCY on the puck's own COB-IDs (0x1005 / 0x1014), waits for the rotor to settle after each enable and mode switch, and `home` allows 10 counts. A geared rotor moves a few counts when the current loop closes, which failed `home` at 2 counts.
+- `abtest/csvaudit.py` no longer warns about a settle Ki of 0 on a gearhead actuator.
 
 ### Removed
 - Menu > Tune Gains... (never implemented). Gain tuning is in pucktuner.
 - Friction calibration no longer rescales the velocity gains to the measured J (p4core 661787c). Repeat calibrations of one actuator now leave its loop gains as the CSV set them. Velocity-gain rescaling is now done only in pucktuner.
 
 ### Fixed
+- `set-id --pdo-ids predefined` also moves a PDO left on another node's predefined COB-ID (p4core 0.1.5).
 - `flash-canable` never resets a CandleLight other than the one being flashed: with several adapters and no board in DFU it asks which one (or takes `--serial`), and it names the flashed adapter's own interface instead of can0.
 - Extended calibration's cogging step captures again with a stiffer velocity loop on a stick-slip actuator; a configuration CSV refuses a hex value in a REAL32 cell (p4core 0.1.4).
 - Extended calibration's friction step: a drag ramp longer than the firmware's 5 s injection dead-man tripped it and read as a pull-out (p4core f1551f9).
