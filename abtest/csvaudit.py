@@ -21,9 +21,6 @@ and the CSV must also
   - write nothing the EDS does not have, and nothing read-only,
   - if it writes the product code 0x1018,2, give the code of the model its
     file name starts with (P4-32-... = 5760, P4-42-... = 5755).
-A geared CSV (0x6091,1 / 0x6091,2 > 1) that leaves the settle integrator
-0x2381,4 at 0 gets a warning: held positions stop short through the friction.
-
 Exit status 1 on any MISSING row or error.  Rows that are writable but not
 non-volatile (lost at reboot) are warnings.  The NV list comes from the
 firmware's co_dict.c (p4core/data/nv), not from the EDS, which does not say.
@@ -217,7 +214,6 @@ def audit(csv_path, eds_path, line=None, pdos='empty'):
         errors += _standard_mapping(written, eds)
     errors += _product_code(written, csv_path)
     errors += _csi_gains(written)
-    warnings += _settle_ki(written)
 
     present, excluded, missing = [], [], []
     for key in sorted(nv):
@@ -305,24 +301,6 @@ def _csi_gains(written):
                        'gives no torque (start from kd = velocity Kp 0x2381,1, kp = position Kp 0x2382,1 x velocity Kp)'
                        .format(row.line, sub, name))
     return out
-
-
-def _settle_ki(written):
-    """A warning when a geared actuator's CSV leaves the settle integrator
-    0x2381,4 at 0: through the gearhead's friction the position stops short
-    of a held set-point by the stiction band and stays there (the plateau
-    error of ab_testing.py's square runs).  Not an error: 0 is valid, and
-    a direct-drive motor (ratio 1) needs none."""
-    ki = written.get((0x2381, 4))
-    motor, shaft = written.get((0x6091, 1)), written.get((0x6091, 2))
-    if ki is None or motor is None or shaft is None or _value(ki):
-        return []
-    m, s = _value(motor), _value(shaft)
-    if not m or not s or m / s <= 1:
-        return []
-    return ['line {} (2381,4): settle ki is 0 on a {:g}:1 gearhead; a held position '
-            'stops short by the friction band'
-            .format(ki.line, m / s)]
 
 
 def report(result, verbose=False, out=None):
