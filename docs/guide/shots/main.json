@@ -1,6 +1,6 @@
 {
  "name": "main",
- "title": "Puck Utility v1.4.2",
+ "title": "Puck Utility v1.4.5",
  "size": [
   520,
   363
@@ -8,9 +8,9 @@
  "widgets": {
   "frame_menubar": [
    0,
-   -26,
+   -24,
    520,
-   26
+   24
   ],
   "frame_statusbar": [
    0,
@@ -263,6 +263,17 @@
       {
        "label": "All Pucks",
        "accel": ""
+      },
+      {
+       "sep": true
+      },
+      {
+       "label": "Extended: Active Puck",
+       "accel": ""
+      },
+      {
+       "label": "Extended: All Pucks",
+       "accel": ""
       }
      ]
     },
@@ -283,27 +294,23 @@
        "accel": ""
       },
       {
-       "label": "4. Current-sense slope",
+       "label": "4. Electrical zero + winding order",
        "accel": ""
       },
       {
-       "label": "5. Current-sense offset fold",
+       "label": "5. Current-sense slope and fold",
        "accel": ""
       },
       {
-       "label": "6. Electrical zero + winding order",
+       "label": "6. Encoder runout table",
        "accel": ""
       },
       {
-       "label": "7. Encoder runout table",
+       "label": "7. Friction calibration",
        "accel": ""
       },
       {
-       "label": "8. Friction calibration",
-       "accel": ""
-      },
-      {
-       "label": "9. Cogging feed-forward",
+       "label": "8. Cogging feed-forward",
        "accel": ""
       }
      ]
@@ -329,10 +336,6 @@
     },
     {
      "label": "Set User Direction...",
-     "accel": ""
-    },
-    {
-     "label": "Tune Gains...",
      "accel": ""
     },
     {

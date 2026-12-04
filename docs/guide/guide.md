@@ -2,7 +2,7 @@
 title: Puck Utility App Guide
 intro: Follow this guide to navigate the Puck Utility App with ease. Page 2 covers the menu, page 3 troubleshooting.
 document: B7372
-revision: AB
+revision: AC
 app: Puck Utility
 app_version: from ../../puckutility/version.py
 logo: logo-drive-systems.png
@@ -22,7 +22,7 @@ startup_s: 3
 f.can_port(None, silent=True)
 f.scan_pucks(None)
 wait 3
-f.text_version.SetValue('5.0.5')
+f.text_version.SetValue('5.0.10')
 f.choice_test.SetStringSelection('Vel (RPM)')
 f.text_testvalue.SetValue('30')
 f.frame_statusbar.SetStatusText('Ready', 1)
@@ -37,9 +37,9 @@ wait 1
 1. **Menu** - scanning, firmware updates, calibration and settings. [@menu:Menu]
    See page 2 for every menu item.
 2. **CAN Port** - selects the CAN adapter (can0 to can3). [@choice_port:row]
-   Several CAN buses can run on one computer: pick the one the Puck is on.
-3. **Scan Pucks** - finds every Puck on the bus and selects the lowest ID. [@button_1:above]
-   Scan runs at startup. Scan again if power or CAN was connected later.
+   Several CAN buses can run on one computer: pick the one the Puck is on. The app remembers it.
+3. **Scan Pucks** - opens the CAN Port, finds every Puck on the bus and selects the lowest ID. [@button_1:above]
+   Nothing connects at startup: press Scan Pucks first, and again if power or CAN was connected later.
 4. **Select ID** - chooses the active Puck from the Pucks found. [@choice_id:row]
    Every control in this window acts on the active Puck.
 5. **New ID** - enter a new ID (1-127) and press Set. [@text_id:row]
@@ -47,7 +47,7 @@ wait 1
 6. **Version** - the active Puck's firmware. Update... loads new firmware. [@text_version:row]
    Firmware files are .bin or .ebin. Keep power and CAN connected while it loads.
 7. **Configure** - Browse... uploads a motor configuration (.csv) to the Puck. [@button_10:row]
-   You can also drop the .csv on the window. Calibrate after a new configuration.
+   The Puck saves it and restarts. You can also drop the .csv on the window. Calibrate after a new configuration.
 8. **Mode** - Idle, Torque (mNm), Velocity (RPM), Position (deg) or Homing. [@choice_test:below]
    Input limits come from the Puck's configuration.
 9. **Go** - sends the value to the Puck; each press sends it again. [@button_6:below]
@@ -72,13 +72,13 @@ wait 1
 3. **Upload System Config** - applies a system configuration (.ini) to the Pucks. [@item:Upload System Config]
 4. **ON/OFF ADC Monitor** - the same as the ON/OFF switch (Ctrl+P). [@item:ON/OFF ADC Monitor]
 5. **Actuator Calibration** - calibrates the Active Puck (Ctrl+C) or All Pucks. [@item:Actuator Calibration]
-   Runs every step below. The motor moves: keep the output free to turn.
+   Active Puck and All Pucks run steps 1-4; Extended runs every step. The motor moves: keep the output free to turn.
 6. **Actuator Calibration Steps** - runs one calibration step on its own. [@item:Actuator Calibration Steps]
-   Use after changing one thing, e.g. the encoder or the friction.
+   Lists only the steps the Puck's firmware supports. Use after changing one thing, e.g. the encoder.
 7. **Encoder Error Compensation** - turns the encoder runout correction on or off. [@item:Encoder Error Compensation]
-   Needs the encoder runout table (step 7) and firmware that supports it.
+   Needs the encoder runout table step. Shown only when the firmware supports it.
 8. **Set User Direction...** - sets which way is positive at the output. [@item:Set User Direction...]
-9. **Help** - opens the Barrett support page. [@item:Help]
+9. **Help** - opens this guide. [@item:Help]
 
 <!-- page -->
 
@@ -104,4 +104,4 @@ wait 1
 **No input value!** - enter a value before pressing Go.
 
 ### Still stuck?
-If a new issue appears, contact Barrett support with the Puck ID, the firmware version and what the app log shows.
+If a new issue appears, contact Barrett support with the Puck ID, the firmware version and what the app log shows (Log > Open Log...).
