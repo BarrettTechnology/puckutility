@@ -1063,6 +1063,19 @@ class MyFrame(calibrate, factory, puckutilityapp_frame):
         except Exception:
             pass
 
+        self._go_operational()
+
+    def _go_operational(self):
+        """NMT start the puck. The configuration CSVs boot it PRE-OPERATIONAL, and
+        a pre-op puck ignores RPDOs: Velocity and Position take their targets and
+        the new-set-point bit only from RPDO1/RPDO2, so after a reboot they did
+        nothing while the drive still read "enabled" (Torque also writes by SDO).
+        configure_Puck follows every reboot, so it ends here."""
+        try:
+            self.node.nmt.state = 'OPERATIONAL'
+        except Exception as e:
+            print('NMT start failed: {}'.format(e))
+
     def _call_after_once(self, fn):
         """wx.CallAfter(fn) from a PDO callback (CAN thread), unless a call
         is already queued: the TPDOs arrive at the SYNC rate (1 kHz during
@@ -1757,13 +1770,9 @@ class MyFrame(calibrate, factory, puckutilityapp_frame):
         
         # may want to make this more centralized (like for loop to configure all at once)
         # print('Configure...')
+        # configure_Puck also takes the puck back to OPERATIONAL (we dropped to
+        # PRE-OPERATIONAL above to read on a quiet bus).
         self.configure_Puck() # This makes sure all pucks are configured to remove bug with first round adc on turning puck idle
-        # Back to OPERATIONAL so ADC-on TPDO streaming works (we dropped to PRE-OPERATIONAL
-        # above to read on a quiet bus).
-        try:
-            self.node.nmt.state = 'OPERATIONAL'
-        except Exception:
-            pass
 
     # Menu items that need the 4.5.0 objects, by feature (firmware.FEATURES).
     _FIRMWARE_MENU_FEATURES = (('Encoder Error Compensation', 'runout'),)
