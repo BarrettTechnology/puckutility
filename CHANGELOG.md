@@ -9,6 +9,8 @@ released" were never tagged and were internal development builds.
 
 ## [Unreleased]
 
+## [1.4.5] - 2026-12-04
+
 ### Fixed
 - Velocity and Position did nothing after Configure: the configuration CSVs boot the puck PRE-OPERATIONAL, the reboot that ends Configure left it there, and a pre-op puck ignores the RPDOs these modes send their targets on, while the drive still read "enabled". Every reboot path now ends with the puck OPERATIONAL (`configure_Puck`).
 
